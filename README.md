@@ -60,22 +60,29 @@ Images for `linux/amd64` and `linux/arm64` are published to Docker Hub as
 docker compose up -d
 ```
 
-Set the device IP and other options in `docker-compose.yml`. To build the image
-from your checkout instead, uncomment `build: .` and run
-`docker compose up -d --build`.
+Set the device IP and other options in `docker-compose.yml`. To run an image
+built from your checkout instead, build it under the same name before
+`docker compose up -d`:
+
+```sh
+docker build -t oregonpillow/gplugd-exporter:latest .
+```
 
 The container needs to reach the gPlugD on your LAN, which works from the
-default bridge network. The compose file does not publish the port. Either
-attach Prometheus to the `gplugd-exporter_default` network and scrape
-`gplugd-exporter:9102`, or uncomment the `ports:` section.
+default bridge network. The compose file publishes the metrics on port 9102 of
+the Docker host, so Prometheus can scrape `<docker-host>:9102`:
 
 ```yaml
 # prometheus.yml
 scrape_configs:
   - job_name: gplugd
     static_configs:
-      - targets: ["gplugd-exporter:9102"]
+      - targets: ["<docker-host>:9102"]
 ```
+
+If Prometheus runs in Docker on the same host, you can attach it to the
+`gplugd-exporter_default` network instead, scrape `gplugd-exporter:9102`, and
+remove the `ports:` section.
 
 ## About the meter values
 
