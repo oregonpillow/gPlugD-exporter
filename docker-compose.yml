@@ -1,0 +1,14 @@
+services:
+  gplugd-exporter:
+    image: oregonpillow/gplugd-exporter:latest
+    # build: . # uncomment to build the image from this checkout instead
+    container_name: gplugd-exporter
+    restart: unless-stopped
+    # Prometheus can reach the exporter over a shared Docker network
+    # (scrape target "gplugd-exporter:9102"). Uncomment to publish it on the host.
+    #ports:
+    #  - "9102:9102"
+    environment:
+      GPLUGD_DEVICE_IP: "192.168.0.19"
+      GPLUGD_EXPORTER_PORT: "9102"
+      GPLUGD_EXPORTER_INTERVAL: "10"

@@ -1,0 +1,54 @@
+[project]
+name = "gplugd-exporter"
+dynamic = ["version"]
+description = "Prometheus exporter for the gPlugD (Tasmota) smart meter interface"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "prometheus-client>=0.21",
+    "typer>=0.15",
+]
+
+[project.scripts]
+gplugd-exporter = "gplugd_exporter.cli:app"
+
+[project.urls]
+"Docker image" = "https://hub.docker.com/r/oregonpillow/gplugd-exporter"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+# The version comes from the latest git tag (e.g. v0.2.0 -> 0.2.0). Untagged
+# commits get a dev version such as 0.2.1.dev3+g1a2b3c4. Builds without git
+# history (e.g. a plain `docker build`) fall back to 0.0.0 unless
+# SETUPTOOLS_SCM_PRETEND_VERSION is set.
+[tool.hatch.version]
+source = "vcs"
+fallback-version = "0.0.0"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gplugd_exporter"]
+
+# Rebuild the local package (and so its version) when a commit or tag changes.
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Typer relies on function-call defaults for Option/Argument.
+"src/gplugd_exporter/cli.py" = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
